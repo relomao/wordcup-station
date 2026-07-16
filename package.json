@@ -1,0 +1,16 @@
+{
+  "name": "world-cup-station",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev": "concurrently \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
+    "start": "npm run stop && npm run db:push && npm run db:seed && npm run dev",
+    "stop": "docker compose stop api web >/dev/null 2>&1 || true; for port in 3000 5173 5174; do pids=$(lsof -ti tcp:$port); if [ -n \"$pids\" ]; then kill $pids 2>/dev/null || true; sleep 1; pids=$(lsof -ti tcp:$port); if [ -n \"$pids\" ]; then kill -9 $pids 2>/dev/null || true; fi; fi; done",
+    "build": "npm run build -w apps/api && npm run build -w apps/web",
+    "db:push": "npm run db:push -w apps/api",
+    "db:seed": "npm run db:seed -w apps/api",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": { "concurrently": "^9.1.2" }
+}

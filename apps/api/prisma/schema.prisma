@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Team {
+  id            Int     @id @default(autoincrement())
+  name          String
+  code          String  @unique
+  flag          String
+  group         String
+  points        Int     @default(0)
+  played        Int     @default(0)
+  wins          Int     @default(0)
+  draws         Int     @default(0)
+  losses        Int     @default(0)
+  goalsFor      Int     @default(0)
+  goalsAgainst  Int     @default(0)
+  headCoach     String?
+  formationPrimary   String?
+  formationSecondary String?
+  tacticalLabel String?
+  tacticalDescription String?
+  keyPlayerUids String?
+  squadStatus   String?
+  source        String    @default("demo")
+  sourceDataset String?
+  metadataJson  Json?
+  matchesAsHome Match[] @relation("home")
+  matchesAsAway Match[] @relation("away")
+  players       Player[]
+}
+
+model Player {
+  id                Int       @id @default(autoincrement())
+  externalId        String?   @unique
+  name              String
+  country           String
+  countryCode       String?
+  flag              String
+  avatarUrl         String?
+  position          String
+  club              String
+  rating            Float
+  pace              Float
+  shooting          Float
+  passing           Float
+  dribbling         Float
+  defending         Float
+  physical          Float
+  attack            Float?
+  finishing         Float?
+  setPiece          Float?
+  goalkeeper        Float?
+  shirtNumber       Int?
+  age               Int?
+  heightCm          Int?
+  foot              String?
+  fifaPositionClass String?
+  capsIntl          Int       @default(0)
+  goalsIntl         Int       @default(0)
+  source            String    @default("demo")
+  sourceDataset     String?
+  updatedAt         DateTime  @default(now()) @updatedAt
+  teamId            Int?
+  team              Team?     @relation(fields: [teamId], references: [id])
+}
+
+model Match {
+  id          Int      @id @default(autoincrement())
+  kickoff     DateTime
+  homeTeamId  Int
+  awayTeamId  Int
+  homeScore   Int?
+  awayScore   Int?
+  status      String
+  venue       String
+  round       String
+  home        Team     @relation("home", fields: [homeTeamId], references: [id])
+  away        Team     @relation("away", fields: [awayTeamId], references: [id])
+}
+
+model News {
+  id          Int      @id @default(autoincrement())
+  title       String
+  summary     String
+  category    String
+  readTime    String
+  publishedAt DateTime
+}
+
+model Venue {
+  id       Int    @id @default(autoincrement())
+  name     String
+  city     String
+  capacity Int
+  image    String
+}
+
+model HistoricalMatch {
+  id          Int      @id @default(autoincrement())
+  externalKey String   @unique
+  matchDate   DateTime
+  homeCode    String
+  awayCode    String
+  homeScore   Int
+  awayScore   Int
+  knockout    Boolean  @default(false)
+  hostCode    String?
+  competition String
+  source      String   @default("goalfish")
+  sourceDataset String?
+  updatedAt   DateTime @default(now()) @updatedAt
+}
